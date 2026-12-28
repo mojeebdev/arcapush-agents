@@ -55,7 +55,7 @@ export function factsReader(listing: string, base: string, get: typeof fetch, no
 
   const load = async (): Promise<Facts | null> => {
     try {
-      const response = await get(address, { headers: { Accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(8000) });
+      const response = await get(address, { headers: { Accept: "application/json", "User-Agent": "arcapush-helper" }, redirect: "error", signal: AbortSignal.timeout(8000) });
       if (response.status !== 404 && !response.ok) throw new Error(`Arcapush answered ${response.status}`);
       const facts = response.status === 404 ? null : parseFacts(await response.json());
       copy = { facts, until: now() + FRESH_MS };

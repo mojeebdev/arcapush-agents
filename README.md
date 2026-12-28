@@ -9,7 +9,17 @@ Put a helper on your own site. It answers visitors from your [Arcapush](https://
 - **Nothing to clean up.** No tracking, no cookies, no saved chats. Arcapush never receives what your visitors type.
 - **No outside packages.**
 
-## Set it up in Next.js
+## Set it up
+
+Run this inside your website's project. It asks a few questions, shows you the one file it will add, and changes nothing until you say yes:
+
+```sh
+npx @blindspotlab/arcapush-agents
+```
+
+It never asks for a key or a password, and it never replaces a file.
+
+## By hand in Next.js
 
 `app/api/helper/route.ts` runs on your server:
 
@@ -46,17 +56,25 @@ Pass requests for `/api/helper` to `helper.GET(request)` and `helper.POST(reques
 
 ## Add your own AI
 
-Give it one function that calls your AI company and returns text:
+Claude and OpenAI are ready to use:
+
+```ts
+import { claude } from "@blindspotlab/arcapush-agents/ai"; // or openai
+
+ai: claude({ apiKey: process.env.ANTHROPIC_API_KEY }),
+limits: { aiPerDay: 200 },
+```
+
+You can pass `model` too. For any other AI, give it a function that returns text:
 
 ```ts
 ai: async ({ instructions, question, signal }) => {
   // Call your AI here, with the key from your server's secrets.
   return answerText;
 },
-limits: { aiPerDay: 200 },
 ```
 
-The AI is asked only when the set list has no answer. A reply with a number, link or handle that is not in your listing or your own answers is thrown away, and the visitor is sent to you. This stops invented prices. It cannot catch every wrong sentence, so read a few answers before you launch.
+Your AI company sees the visitor's question. The AI is asked only when the set list has no answer. A reply with a number, link or handle that is not in your listing or your own answers is thrown away, and the visitor is sent to you. This stops invented prices. It cannot catch every wrong sentence, so read a few answers before you launch.
 
 Limits are counted in each server's memory. If you run several servers, also set a spending cap at your AI company.
 
@@ -68,7 +86,7 @@ Limits are counted in each server's memory. If you run several servers, also set
 | `contact` | An email address or https link for questions it cannot answer |
 | `name`, `color` | What visitors see |
 | `answers` | Your own questions and answers. They win over the listing |
-| `ai` | Optional. Your function that asks your AI |
+| `ai` | Optional. `claude(…)`, `openai(…)` or your own function |
 | `limits` | `perVisitorPerMinute` (20) and `aiPerDay` (200) |
 | `origins` | Other addresses of your own site that may use it |
 

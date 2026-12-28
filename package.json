@@ -6,27 +6,61 @@
   "license": "Apache-2.0",
   "author": "BlindspotLab (https://blindspotlab.xyz)",
   "homepage": "https://arcapush.com",
-  "repository": { "type": "git", "url": "git+https://github.com/mojeebdev/arcapush-agents.git" },
-  "type": "module",
-  "engines": { "node": ">=22" },
-  "files": ["dist", "LICENSE", "README.md", "SECURITY.md"],
-  "exports": {
-    "./server": { "types": "./dist/server.d.ts", "default": "./dist/server.js" },
-    "./react": { "types": "./dist/react.d.ts", "default": "./dist/react.js" },
-    "./widget": { "types": "./dist/widget.d.ts", "default": "./dist/widget.js" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mojeebdev/arcapush-agents.git"
   },
-  "sideEffects": ["./dist/widget.js"],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "exports": {
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./widget": {
+      "types": "./dist/widget.d.ts",
+      "default": "./dist/widget.js"
+    },
+    "./ai": {
+      "types": "./dist/providers.d.ts",
+      "default": "./dist/providers.js"
+    }
+  },
+  "sideEffects": [
+    "./dist/widget.js"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test \"test/*.test.mjs\"",
     "example": "npm run build && node example/server.mjs"
   },
-  "peerDependencies": { "react": ">=18" },
-  "peerDependenciesMeta": { "react": { "optional": true } },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "react": "19.3.0",
     "typescript": "7.1.2"
+  },
+  "bin": {
+    "arcapush-agents": "dist/cli.js"
   }
 }

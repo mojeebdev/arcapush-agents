@@ -35,6 +35,7 @@ test("with no AI it answers the set list, in the visitor's own words too", async
   assert.equal((await ask("is there a free plan")).answer, FACTS.pricing.text);
   assert.equal((await ask("What's the latest update?")).answer, FACTS.updates[0].text);
   assert.deepEqual(await ask("does it work with my google calendar"), { answer: ANSWERS[0].answer, from: "team" });
+  assert.equal((await ask("Does it work with Google Calendars?")).from, "team");
 });
 
 test("what it does not know, it says it does not know", async () => {
