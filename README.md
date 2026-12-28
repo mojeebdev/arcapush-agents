@@ -2,7 +2,7 @@
 
 Put a helper on your own site. It answers visitors from your [Arcapush](https://arcapush.com) listing. When it does not know, it says so and sends them to you.
 
-> **Early build.** It is not on npm yet, and settings may change.
+> **Early version.** Settings may change before 1.0.
 
 - **Works without AI.** It answers a set list: what your product does, the price, what is new, and questions you write yourself.
 - **Your AI, your key.** Add your own AI company if you want it to understand any wording. The key stays on your server.
