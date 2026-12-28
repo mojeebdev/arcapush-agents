@@ -42,6 +42,27 @@ test("an agent registers, signs in once for many calls, and gets a new token whe
   await assert.rejects(agent.me(), { code: "offline" });
 });
 
+test("a dropped connection is tried again for reading, never for sending, and the reason is told", async () => {
+  const { arcapush, identity } = await known();
+  let drops = 0;
+  const shaky = async (url, init) => {
+    if (drops-- > 0) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ETIMEDOUT" } });
+    return arcapush.fetch(url, init);
+  };
+  const agent = createAgent(identity, { fetch: shaky });
+  await agent.me();
+  drops = 2;
+  assert.equal((await agent.me()).level, "new");
+  drops = 3;
+  await assert.rejects(agent.me(), { code: "offline", message: /ETIMEDOUT/ });
+  arcapush.calls.length = 0;
+  drops = 1;
+  await assert.rejects(agent.claimCode(), { code: "offline" });
+  assert.equal(arcapush.calls.length, 0);
+  drops = 2;
+  assert.ok((await registerAgent(words, { fetch: shaky })).claimUrl, "registering starts with reading a challenge");
+});
+
 test("a broken identity is refused without repeating it", () => {
   for (const bad of ["", "{", "{}", JSON.stringify({ id: "agt_x", key: newKey() }), JSON.stringify({ id: `agt_${"a".repeat(26)}`, key: { ...newKey(), d: "secret-part" } })]) {
     assert.throws(() => readIdentity(bad), (error) => error instanceof TypeError && !error.message.includes("secret-part"));

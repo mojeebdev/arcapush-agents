@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import readline from "node:readline";
 import { AGENT_HELP, runAgentCommand } from "./identity.ts";
@@ -82,6 +83,8 @@ const words = (max: number, what: string) => (value: string): Checked<string> =>
   !value ? { problem: `Please type ${what}.` } : value.length > max ? { problem: `Keep it to ${max} characters.` } : { ok: value };
 
 async function main(): Promise<void> {
+  // Node gives each address a quarter of a second to connect, which is too short on many phones.
+  net.setDefaultAutoSelectFamilyAttemptTimeout(3_000);
   if (process.argv[2] === "agent") return agent(process.argv.slice(3));
   const root = process.cwd();
   if (process.argv.includes("--help") || process.argv.includes("-h")) {
