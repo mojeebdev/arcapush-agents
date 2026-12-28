@@ -22,7 +22,7 @@ export type HelperConfig = {
   /** Questions you answer yourself. They come before the listing's answers. */
   answers?: readonly Answer[];
   /** Your own AI, with your own key. Leave it out to answer from the set list only. */
-  ai?: AskAI;
+  ai?: AskAI | undefined;
   limits?: { perVisitorPerMinute?: number; aiPerDay?: number };
   /** Other addresses of your own site that may use this helper. Its own address always may. */
   origins?: readonly string[];

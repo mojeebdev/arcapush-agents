@@ -9,9 +9,12 @@ const COMMON = new Set("a an and any are as at be by can could do does for from 
 /** Different words for the same thing. Only for the questions every product gets. */
 const SAME: Readonly<Record<string, string>> = { cost: "price", costs: "price", pricing: "price", prices: "price", much: "price", pay: "price", paid: "price", free: "price", plan: "price", plans: "price", latest: "new", recent: "new", update: "new", updates: "new", changed: "new", news: "new", about: "purpose", product: "purpose", app: "purpose" };
 
+/** "phones" and "phone" are one word here. Short words and "-ss" are left alone. */
+const one = (word: string): string => (word.length > 3 && /[^s]s$/.test(word) ? word.slice(0, -1) : word);
+
 export function wordsOf(value: string): Set<string> {
   const found = value.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? [];
-  return new Set(found.filter((word) => !COMMON.has(word) && !/^\p{L}$/u.test(word)).map((word) => (Object.hasOwn(SAME, word) ? SAME[word]! : word)));
+  return new Set(found.filter((word) => !COMMON.has(word) && !/^\p{L}$/u.test(word)).map((word) => (Object.hasOwn(SAME, word) ? SAME[word]! : one(word))));
 }
 
 export function setList(facts: Facts, own: readonly Answer[]): Item[] {
