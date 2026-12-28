@@ -1,6 +1,6 @@
 name: Publish to npm
 # Runs only when a maintainer starts it on main: Actions -> Publish to npm -> Run workflow.
-# After the first release npm trusts this workflow, so no npm token is stored anywhere. Every release waits in npm's
+# npm trusts this workflow, so no npm token is stored anywhere. Every release waits in npm's
 # queue until a maintainer approves it with two-factor.
 on:
   workflow_dispatch:
@@ -23,8 +23,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
+          # No registry-url and no NODE_AUTH_TOKEN: either one can make npm try a token instead of trusting this workflow.
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - name: Install an npm with staged publishing
         run: npm install -g 'npm@^11.15.0' --ignore-scripts
       - run: npm ci
@@ -32,7 +32,4 @@ jobs:
       - run: npm audit
       - run: node scripts/release-check.mjs
       - name: Put the release in npm's queue
-        env:
-          # Only for the very first release, before npm can trust this workflow. Delete the secret right after (RELEASING.md).
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
         run: npm stage publish --access public --provenance
