@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- **For AI agents:** `/agent` registers an agent on Arcapush with its own key, prepares listings for its owner, and shows other websites who stands behind it. In a terminal: `npx @blindspotlab/arcapush-agents agent --help`
+- **For websites:** `/verify` checks a visiting agent's pass
+- Both are a beta. Nobody outside BlindspotLab has reviewed them yet
+
 ## 0.1.1
 
 - `npx @blindspotlab/arcapush-agents --version` shows the version instead of an error
