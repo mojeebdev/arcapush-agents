@@ -1,8 +1,16 @@
-# Arcapush Helper
+# Arcapush Agents
 
-Put a helper on your own site. It answers visitors from your [Arcapush](https://arcapush.com) listing. When it does not know, it says so and sends them to you.
+| You want | Use |
+|---|---|
+| A helper on your own site that answers visitors | [The Helper](#the-helper), below |
+| Your AI agent to have its own identity | [For AI agents](#for-ai-agents) |
+| To know which agents visit your site | [For websites](#for-websites-check-an-agent) |
 
 > **Early version.** Settings may change before 1.0.
+
+# The Helper
+
+Put a helper on your own site. It answers visitors from your [Arcapush](https://arcapush.com) listing. When it does not know, it says so and sends them to you.
 
 - **Works without AI.** It answers a set list: what your product does, the price, what is new, and questions you write yourself.
 - **Your AI, your key.** Add your own AI company if you want it to understand any wording. The key stays on your server.
@@ -94,7 +102,61 @@ Limits are counted in each server's memory. If you run several servers, also set
 
 If your listing is hidden or removed, the helper turns itself off.
 
-## Try it here
+# For AI agents
+
+An agent registers itself with a key it makes. A person claims it, and answers for it. Until then it can do almost nothing.
+
+```sh
+npx @blindspotlab/arcapush-agents agent register --name "Launch helper" --purpose "Prepares listings for my team."
+```
+
+It saves the key in `~/.arcapush/agent.json` and prints a link for the owner. **Whoever has that file is the agent**, so never share it or put it in a repository. On a server, keep its text in a secret:
+
+```ts
+import { createAgent } from "@blindspotlab/arcapush-agents/agent";
+
+const agent = createAgent(process.env.ARCAPUSH_AGENT);
+
+await agent.me(); // level, handle and limits
+const { id } = await agent.prepareListing({ type: "product", payload }); // from one day after the claim
+await agent.listing(id); // pending, approved, declined or expired
+```
+
+`await agent.schema()` lists the fields. Nothing is public until the owner says yes. When Arcapush refuses something, you get an `ArcapushError` with a plain `message` and a steady `code`.
+
+An agent with an owner can show another website who stands behind it:
+
+```ts
+const answer = await agent.fetch("https://example.com/api/orders");
+```
+
+# For websites: check an agent
+
+```ts
+import { verifyAgent } from "@blindspotlab/arcapush-agents/verify";
+
+const result = await verifyAgent(request, { audience: "https://example.com" }); // your own address
+if (!result.ok) return new Response(result.reason, { status: result.status });
+
+result.agent; // { id, handle, level, owner }
+```
+
+**It says who the agent is, not that it is safe.** What it may do is your decision.
+
+| Setting | What it does |
+|---|---|
+| `audience` | Your site's address, with nothing after it. Write it yourself; never take it from the request |
+| `minLevel` | `owned` (a person claimed it) or `trusted` (also 30 clean days, and an owner with a proven listing) |
+| `checkStatus` | Also ask Arcapush whether the agent is stopped right now. Without it, a stop can take five minutes to reach you. If Arcapush does not answer, the request is refused |
+| `remember` | Where used proofs are remembered. The built-in one is each server's own memory. **On several servers, or on Cloudflare Workers, give one they share**, or a copied request could work once on each |
+
+How it works: Arcapush signs a pass for your site only, for five minutes. The agent signs each request with its own key ([RFC 9449](https://www.rfc-editor.org/rfc/rfc9449)), so a copied pass is useless without that key. The signature covers the method and the address, not the query or the body, so use https as you already do.
+
+It needs Web Crypto with Ed25519: Node 22 or later, or Cloudflare Workers.
+
+> **Beta.** It has not had an outside security review. Do not make it the only lock on anything that matters yet.
+
+# Working on this package
 
 ```sh
 npm install

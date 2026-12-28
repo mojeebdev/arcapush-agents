@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
+import { AGENT_HELP, runAgentCommand } from "./identity.ts";
 import { createHelper } from "./server.ts";
 import { KEY_NAMES, fileFor, findProject, listingFrom, makePlan, printable, readListing, writePlan, type AI, type Choices } from "./setup.ts";
 
@@ -14,7 +15,7 @@ const bold = paint("1");
 const dim = paint("2");
 const good = paint("32");
 const accent = paint("35");
-const say = (value = "") => stdout.write(`${value}\n`);
+const say = (value = ""): void => { stdout.write(`${value}\n`); };
 
 class Stopped extends Error {}
 type Checked<T> = { ok: T; problem?: never } | { ok?: never; problem: string };
@@ -81,9 +82,10 @@ const words = (max: number, what: string) => (value: string): Checked<string> =>
   !value ? { problem: `Please type ${what}.` } : value.length > max ? { problem: `Keep it to ${max} characters.` } : { ok: value };
 
 async function main(): Promise<void> {
+  if (process.argv[2] === "agent") return agent(process.argv.slice(3));
   const root = process.cwd();
   if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    say("Puts an Arcapush Helper on your own site. It asks a few questions, then adds one file.\n\n  npx @blindspotlab/arcapush-agents\n\nRun it inside your project.");
+    say("Puts an Arcapush Helper on your own site. It asks a few questions, then adds one file.\n\n  npx @blindspotlab/arcapush-agents\n\nRun it inside your project.\n\nFor AI agents that want their own identity:\n\n  npx @blindspotlab/arcapush-agents agent --help");
     return;
   }
   if (process.argv.includes("--version") || process.argv.includes("-v")) {
@@ -170,10 +172,17 @@ async function main(): Promise<void> {
   say("\nThen start your site and ask it something.");
 }
 
+/** The `agent` commands. Everything can also be given as options, because agents run these themselves. */
+async function agent(args: string[]): Promise<void> {
+  if (!args.length || args.includes("--help") || args.includes("-h")) return say(AGENT_HELP);
+  const asked = stdin.isTTY && stdout.isTTY ? (question: string, max: number, what: string) => askText(question, words(max, what)) : null;
+  for (const line of await runAgentCommand(args, { ask: asked })) say(line.bold ? bold(printable(line.text)) : printable(line.text));
+}
+
 const printableBlock = (value: string) => value.trimEnd().split("\n").map((line) => `   ${printable(line)}`).join("\n");
 
 main().catch((error: unknown) => {
-  if (error instanceof Stopped) say("\nStopped. Nothing was changed.");
+  if (error instanceof Stopped) say("\nStopped.");
   else process.stderr.write(`\n${error instanceof Error ? printable(error.message) : "Something went wrong."}\n`);
   process.exitCode = 1;
 });

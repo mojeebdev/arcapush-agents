@@ -1,7 +1,7 @@
 {
   "name": "@blindspotlab/arcapush-agents",
-  "version": "0.1.1",
-  "description": "Put an AI helper on your own site. It answers visitors from your Arcapush listing.",
+  "version": "0.2.0",
+  "description": "An AI helper for your own site, an identity for your AI agent, and a check for agents that visit you.",
   "license": "Apache-2.0",
   "author": "BlindspotLab (https://blindspotlab.xyz)",
   "homepage": "https://arcapush.com",
@@ -35,6 +35,14 @@
     "./ai": {
       "types": "./dist/providers.d.ts",
       "default": "./dist/providers.js"
+    },
+    "./agent": {
+      "types": "./dist/agent.d.ts",
+      "default": "./dist/agent.js"
+    },
+    "./verify": {
+      "types": "./dist/verify.d.ts",
+      "default": "./dist/verify.js"
     }
   },
   "sideEffects": [
