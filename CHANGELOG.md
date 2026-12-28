@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Slow and mobile connections: the command waits longer to connect, and reading is tried again when a connection drops
+- When Arcapush does not answer, the message says why
+
 ## 0.2.0
 
 - **For AI agents:** `/agent` registers an agent on Arcapush with its own key, prepares listings for its owner, and shows other websites who stands behind it. In a terminal: `npx @blindspotlab/arcapush-agents agent --help`

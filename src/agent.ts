@@ -28,13 +28,33 @@ export class ArcapushError extends Error {
   }
 }
 
+/** Why a request got no answer, for people: "ENOTFOUND", "timed out". */
+function why(error: unknown): string {
+  const { name, cause } = Object(error) as { name?: unknown; cause?: { code?: unknown; message?: unknown } };
+  if (name === "TimeoutError") return "it took over 15 seconds";
+  const said = cause?.code ?? cause?.message;
+  return typeof said === "string" ? said.slice(0, 120) : "no reason given";
+}
+
+/** A dropped connection is tried twice more, but only for reading: sending something twice could do it twice. */
 async function call<T>(get: typeof fetch, path: string, init: RequestInit = {}): Promise<T> {
+  for (let left = init.method ? 0 : 2; ; left -= 1) {
+    try {
+      return await callOnce<T>(get, path, init);
+    } catch (error) {
+      if (left <= 0 || !(error instanceof ArcapushError) || error.code !== "offline") throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+}
+
+async function callOnce<T>(get: typeof fetch, path: string, init: RequestInit): Promise<T> {
   let answer: Response;
   try {
     // Never follow a redirect: it would carry the token somewhere else. ("error" does not exist on Cloudflare Workers.)
     answer = await get(`${AGENT_API}${path}`, { redirect: "manual", signal: AbortSignal.timeout(15_000), ...init });
-  } catch {
-    throw new ArcapushError("Arcapush did not answer. Check the connection, then try again.", 0, "offline");
+  } catch (error) {
+    throw new ArcapushError(`Arcapush did not answer (${why(error)}). Check the connection, then try again.`, 0, "offline");
   }
   const body = (await answer.json().catch(() => null)) as (T & { error?: unknown; error_description?: unknown; code?: unknown }) | null;
   if (answer.ok && body) return body;
