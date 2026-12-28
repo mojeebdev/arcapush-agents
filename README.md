@@ -45,6 +45,8 @@ import { Helper } from "@blindspotlab/arcapush-agents/react";
 <Helper />
 ```
 
+It floats in the corner. To set it inside a page instead, use `<Helper inline />`.
+
 ## Any other site
 
 Pass requests for `/api/helper` to `helper.GET(request)` and `helper.POST(request)`. They take a standard `Request` and return a `Response`. [`example/server.mjs`](example/server.mjs) does it with plain Node. Then add:

@@ -1,5 +1,6 @@
 /**
  * The piece on the page: `<arcapush-helper endpoint="/api/helper">`. It holds no key and knows only what the server sends.
+ * Add `inline` to set it in the page, always open, instead of floating in the corner.
  * Everything is set with textContent, never as HTML, so no answer can run code. It lives in its own shadow root, so the site's
  * styles and the helper's never touch each other.
  */
@@ -36,6 +37,8 @@ input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid 
 .send { flex: none; width: 48px; height: 48px; border: 0; border-radius: 13px; background: var(--c); color: var(--on); display: grid; place-items: center; }
 .busy .send, .busy .chips button { opacity: .55; }
 .by { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-top: 1px solid #e3e9e7; font-size: 13px; font-weight: 600; color: #4a5753; text-decoration: none; }
+:host([inline]) { position: static; display: block; z-index: auto; }
+:host([inline]) .panel { width: 100%; height: var(--helper-height, 560px); }
 @media (max-width: 480px) { :host(.is-open) { left: 10px; right: 10px; bottom: 10px; } .panel { width: 100%; height: min(620px, calc(100dvh - 20px)); } }
 `;
 
@@ -164,7 +167,12 @@ if (typeof HTMLElement !== "undefined" && !customElements.get("arcapush-helper")
       by.target = "_blank";
       by.rel = "noopener";
       panel.append(header, log, chips, form, by);
-      root.append(open, panel);
+      const inline = this.hasAttribute("inline");
+      if (inline) {
+        close.remove();
+        panel.hidden = false;
+        root.append(panel);
+      } else root.append(open, panel);
 
       const show = (visible: boolean) => {
         panel.hidden = !visible;
@@ -222,7 +230,7 @@ if (typeof HTMLElement !== "undefined" && !customElements.get("arcapush-helper")
       });
       open.addEventListener("click", () => show(true));
       close.addEventListener("click", () => show(false));
-      panel.addEventListener("keydown", (event) => { if (event.key === "Escape") show(false); });
+      panel.addEventListener("keydown", (event) => { if (event.key === "Escape" && !inline) show(false); });
     }
   });
 }
