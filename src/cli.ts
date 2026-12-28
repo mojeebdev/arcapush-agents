@@ -86,6 +86,10 @@ async function main(): Promise<void> {
     say("Puts an Arcapush Helper on your own site. It asks a few questions, then adds one file.\n\n  npx @blindspotlab/arcapush-agents\n\nRun it inside your project.");
     return;
   }
+  if (process.argv.includes("--version") || process.argv.includes("-v")) {
+    say(JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
+    return;
+  }
   if (!stdin.isTTY || !stdout.isTTY) throw new Error("This command asks questions, so run it yourself in a terminal. The README shows how to set the helper up by hand.");
   const project = findProject(root);
   if (!project) throw new Error("There is no package.json here. Run this inside your website's project.");

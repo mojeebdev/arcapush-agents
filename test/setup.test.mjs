@@ -104,3 +104,11 @@ test("a failed AI call says only its status, and no key means no AI instead of a
     assert.equal(make({ apiKey: " " }), undefined);
   }
 });
+
+test("--version prints the version, also where no questions can be asked", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const out = execFileSync(process.execPath, [fileURLToPath(new URL("../dist/cli.js", import.meta.url)), "--version"], { encoding: "utf8" });
+  assert.equal(out.trim(), JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
+});
